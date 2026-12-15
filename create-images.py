@@ -54,6 +54,31 @@ def generateMeasureOverlayImage(subjectID,hemi,surf,measure_file,colormap,min_pe
 		# close image
 		brain.close()
 
+def write_images_json(outdir):
+
+	# list every image in outdir in images.json, as the generic/images datatype requires:
+	# {"images": [{"filename": "images/<file>", "name": ..., "desc": ...}]}
+	import os,re,json
+
+	hemis = {'lh': 'left hemisphere', 'rh': 'right hemisphere'}
+	views = {'lat': 'lateral view', 'med': 'medial view'}
+	images = []
+	for f in sorted(os.listdir(outdir)):
+		name, ext = os.path.splitext(f)
+		if ext.lower() not in ['.jpg','.jpeg','.png','.gif','.svg']:
+			continue
+		desc = ''
+		# files are saved as cortexmap_<hemi>_<measure file>_<view>.jpg
+		m = re.match(r'^cortexmap_(lh|rh)_(.+)_(lat|med)$', name)
+		if m:
+			measure = re.sub(r'^(lh|rh)\.', '', m.group(2))
+			measure = re.sub(r'(\.func)?\.gii$', '', measure)
+			desc = '%s, %s, %s' %(measure,hemis[m.group(1)],views[m.group(3)])
+		images.append({'filename': outdir+'/'+f, 'name': name, 'desc': desc})
+
+	with open('images.json','w') as images_f:
+		json.dump({'images': images},images_f,indent=4)
+
 def main():
 
 	import os,sys
@@ -98,6 +123,9 @@ def main():
 			generateMeasureOverlayImage(freesurfer,h,'midthickness.very_inflated',i,colormap,min_percentile,max_percentile,threshold,outdir,'cortexmap')
 		else:
 			generateMeasureOverlayImage(freesurfer,h,surface,i,colormap,min_percentile,max_percentile,threshold,outdir,'cortexmap')
+
+	# index the images for the generic/images output datatype
+	write_images_json(outdir)
 
 if __name__ == '__main__':
 	main()
