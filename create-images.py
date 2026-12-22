@@ -68,6 +68,28 @@ def generateMeasureOverlayImage(subjectID,surf,rois,measure_file,colormap,min_pe
 					# close image
 					brain.close()
 
+def write_images_json(outdir):
+
+	# list every image in outdir in images.json, as the generic/images datatype requires:
+	# {"images": [{"filename": "images/<file>", "name": ..., "desc": ...}]}
+	import os,re,json
+
+	hemis = {'lh': 'left hemisphere', 'rh': 'right hemisphere'}
+	images = []
+	for f in sorted(os.listdir(outdir)):
+		name, ext = os.path.splitext(f)
+		if ext.lower() not in ['.jpg','.jpeg','.png','.gif','.svg']:
+			continue
+		desc = ''
+		# files are saved as endpoints_<hemi>_<roi>_<view>.jpg
+		m = re.match(r'^endpoints_(lh|rh)_(.+)_(lateral|medial|rostral|caudal|ventral|dorsal)$', name)
+		if m:
+			desc = '%s, %s, %s view' %(m.group(2),hemis[m.group(1)],m.group(3))
+		images.append({'filename': outdir+'/'+f, 'name': name, 'desc': desc})
+
+	with open('images.json','w') as images_f:
+		json.dump({'images': images},images_f,indent=4)
+
 def main():
 
 	import os,sys
@@ -108,6 +130,9 @@ def main():
 
 	for i in measureFiles:
 		generateMeasureOverlayImage(freesurfer,surface,rois,i,colormap,min_percentile,max_percentile,threshold,outdir,'endpoints')
+
+	# index the images for the generic/images output datatype
+	write_images_json(outdir)
 
 if __name__ == '__main__':
 	main()
