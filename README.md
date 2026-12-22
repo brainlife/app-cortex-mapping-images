@@ -122,10 +122,15 @@ bl dataset download <dataset id>
 ## Outputs
 
 ```text
+images.json                                 index of the images (tract endpoints)
 images/
 ├── cortexmap_<hemi>_<measure>_<view>.jpg   cortex-mapped data (views: lat, med)
-└── <roi>_<view>.jpg                        tract endpoints (views: lateral, medial, rostral, caudal, ventral, dorsal)
+└── endpoints_<hemi>_<roi>_<view>.jpg       tract endpoints (views: lateral, medial, rostral, caudal, ventral, dorsal)
 ```
+
+`images.json` lists every image in `images/` with its path, a name and a short description, as the `generic/images` datatype requires: `{"images": [{"filename": "images/endpoints_lh_arcuate_left_lateral.jpg", "name": "endpoints_lh_arcuate_left_lateral", "desc": "arcuate_left, left hemisphere, lateral view"}]}`.
+
+To check it without running the App: `python3 -m unittest discover -s tests`.
 
 For tract endpoints, files whose names contain `left`/`lh` or `right`/`rh` are drawn on that hemisphere only; other ROIs are drawn on both.
 
